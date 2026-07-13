@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Food Places Repository</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f1e8;
+        --panel: #fffaf2;
+        --text: #1f1b16;
+        --muted: #6f665d;
+        --accent: #9b5c2f;
+        --border: #e5d8c8;
+      }
+      body { margin: 0; font-family: Georgia, serif; background: linear-gradient(180deg, #f8f3ea, #efe5d8); color: var(--text); }
+      .shell { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; }
+      header { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-bottom: 24px; }
+      h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1; }
+      p { margin: 8px 0 0; color: var(--muted); }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 28px; }
+      .card, .filter { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 10px 30px rgba(44, 28, 16, 0.08); }
+      .filter { padding: 14px 16px; }
+      .filter form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      select, button { font: inherit; border-radius: 999px; border: 1px solid var(--border); padding: 10px 14px; background: white; }
+      button { background: var(--accent); color: white; border-color: var(--accent); cursor: pointer; }
+      .grid { display: grid; gap: 14px; }
+      .place { padding: 18px 20px; }
+      .place h2 { margin: 0 0 8px; font-size: 1.1rem; }
+      .meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.95rem; color: var(--muted); }
+      .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; background: #fff; }
+      a { color: var(--accent); text-decoration: none; }
+      .excerpt { margin-top: 12px; color: var(--text); line-height: 1.5; }
+      .empty { padding: 24px; text-align: center; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <div>
+          <h1>Food Places Repository</h1>
+          <p>SoloFoodReviews crawl POC with SQLite storage and rating filtering.</p>
+        </div>
+        <form method="post" action="/crawl">
+          <button type="submit">Crawl sources</button>
+        </form>
+      </header>
+
+      <section class="toolbar">
+        <div class="filter">
+          <form method="get" action="/">
+            <label for="rating">Filter by rating</label>
+            <select id="rating" name="rating">
+              <option value="">All ratings</option>
+              {% for value in [5, 4, 3, 2, 1] %}
+                <option value="{{ value }}" {% if rating_filter == value %}selected{% endif %}>{{ value }} star{{ 's' if value != 1 else '' }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Apply</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="grid">
+        {% if places %}
+          {% for place in places %}
+            <article class="card place">
+              <h2>{{ place['place_name'] or place['post_title'] or 'Untitled place' }}</h2>
+              <div class="meta">
+                {% if place['rating'] is not none %}<span class="pill">{{ place['rating'] }} stars</span>{% endif %}
+                {% if place['location'] %}<span class="pill">{{ place['location'] }}</span>{% endif %}
+                {% if place['google_link'] %}<span class="pill"><a href="{{ place['google_link'] }}" target="_blank" rel="noreferrer">Google link</a></span>{% endif %}
+                <span class="pill"><a href="{{ place['source_url'] }}" target="_blank" rel="noreferrer">Source post</a></span>
+              </div>
+              {% if place['excerpt'] %}
+                <div class="excerpt">{{ place['excerpt'] }}</div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="card empty">No places stored yet. Use “Crawl sources” to populate the database.</div>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
